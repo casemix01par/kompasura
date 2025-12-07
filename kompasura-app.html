@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KOMPASURA - Kompas Anda di Dunia Asuransi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .heading-font {
+            font-family: 'Playfair Display', serif;
+        }
+        
+        .glass {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card-hover {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.8s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .stagger-1 { animation-delay: 0.1s; }
+        .stagger-2 { animation-delay: 0.2s; }
+        .stagger-3 { animation-delay: 0.3s; }
+        .stagger-4 { animation-delay: 0.4s; }
+        .stagger-5 { animation-delay: 0.5s; }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .tab-active {
+            background: white !important;
+            color: #667eea !important;
+            font-weight: 700;
+        }
+        
+        .section-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .doc-item {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 12px 20px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .doc-item:hover {
+            transform: translateX(8px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .step-number {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        
+        .benefit-badge {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            display: inline-block;
+            margin: 4px;
+        }
+        
+        .info-box {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            border-left: 4px solid #ff6b6b;
+            padding: 16px;
+            border-radius: 8px;
+            margin: 16px 0;
+        }
+        
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+        
+        @keyframes floating {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        const insuranceData = {
+            'bpjs-kesehatan': {
+                name: 'BPJS Kesehatan',
+                color: 'from-green-400 to-green-600',
+                icon: '🏥',
+                description: 'Jaminan Kesehatan Nasional untuk seluruh masyarakat Indonesia',
+                coverage: 'Seluruh masyarakat Indonesia (PBI dan Non-PBI)',
+                alur: [
+                    'Daftar sebagai peserta BPJS Kesehatan melalui kantor cabang atau aplikasi Mobile JKN',
+                    'Dapatkan kartu BPJS Kesehatan dan nomor kepesertaan',
+                    'Kunjungi Faskes Tingkat I (Puskesmas/Klinik) untuk mendapatkan rujukan jika diperlukan',
+                    'Tunjukkan kartu BPJS saat mendaftar di rumah sakit',
+                    'Petugas akan membuat SEP (Surat Eligibilitas Peserta)',
+                    'Dapatkan pelayanan kesehatan sesuai kebutuhan medis',
+                    'Klaim ditangani langsung oleh rumah sakit (pasien tidak perlu mengurus)'
+                ],
+                dokumen: [
+                    'Kartu BPJS Kesehatan asli dan fotokopi',
+                    'KTP/Identitas diri yang masih berlaku',
+                    'Kartu Keluarga (KK)',
+                    'Surat rujukan dari Faskes Tingkat I (untuk pelayanan lanjutan)',
+                    'SEP (Surat Eligibilitas Peserta) dari rumah sakit'
+                ],
+                manfaat: [
+                    'Rawat Jalan Tingkat Pertama dan Lanjutan',
+                    'Rawat Inap sesuai kelas kepesertaan',
+                    'Pelayanan Gawat Darurat',
+                    'Tindakan Medis dan Operasi',
+                    'Obat-obatan dan bahan medis habis pakai',
+                    'Pelayanan Rehabilitasi Medik'
+                ],
+                tips: [
+                    'Pastikan iuran BPJS dibayar tepat waktu agar tidak terjadi tunggakan',
+                    'Simpan kartu BPJS dengan baik dan bawa saat berobat',
+                    'Untuk pelayanan lanjutan, wajib membawa surat rujukan dari Faskes I',
+                    'Perbarui data kepesertaan jika ada perubahan alamat atau status'
+                ]
+            },
+            'bpjs-tk': {
+                name: 'BPJS Ketenagakerjaan',
+                color: 'from-blue-400 to-blue-600',
+                icon: '👷',
+                description: 'Jaminan sosial untuk pekerja formal mencakup JKK dan JKM',
+                coverage: 'Pekerja formal yang terdaftar sebagai peserta aktif',
+                alur: [
+                    'Perusahaan mendaftarkan pekerja sebagai peserta BPJS Ketenagakerjaan',
+                    'Jika terjadi kecelakaan kerja, laporkan segera ke perusahaan',
+                    'Perusahaan membuat laporan kecelakaan kerja',
+                    'Dapatkan perawatan medis di fasilitas kesehatan yang ditunjuk',
+                    'Kumpulkan dokumen pendukung klaim',
+                    'Perusahaan atau pekerja mengajukan klaim ke kantor BPJS TK',
+                    'BPJS TK memverifikasi dan memproses klaim dalam 14 hari kerja'
+                ],
+                dokumen: [
+                    'Kartu peserta BPJS Ketenagakerjaan',
+                    'KTP dan Kartu Keluarga',
+                    'Surat keterangan kecelakaan kerja dari perusahaan',
+                    'Kronologi kejadian kecelakaan secara detail',
+                    'Surat keterangan dokter dan hasil pemeriksaan medis',
+                    'Kuitansi biaya pengobatan asli',
+                    'Form klaim JKK (Jaminan Kecelakaan Kerja)',
+                    'Fotokopi rekening bank untuk transfer santunan'
+                ],
+                manfaat: [
+                    'Biaya Transportasi dan Evakuasi',
+                    'Biaya Perawatan Medis',
+                    'Santunan Sementara Tidak Mampu Bekerja',
+                    'Santunan Cacat Total/Sebagian',
+                    'Santunan Kematian untuk Ahli Waris',
+                    'Biaya Rehabilitasi'
+                ],
+                tips: [
+                    'Laporkan kecelakaan kerja maksimal 2x24 jam',
+                    'Pastikan perusahaan membayar iuran BPJS TK secara rutin',
+                    'Simpan semua bukti kuitansi pengobatan dengan baik',
+                    'Ajukan klaim maksimal 5 tahun sejak kejadian'
+                ]
+            },
+            'jasa-raharja': {
+                name: 'Jasa Raharja',
+                color: 'from-red-400 to-red-600',
+                icon: '🚗',
+                description: 'Asuransi kecelakaan lalu lintas untuk seluruh pengguna jalan',
+                coverage: 'Semua korban kecelakaan lalu lintas (penumpang, pejalan kaki, pengendara)',
+                alur: [
+                    'Terjadi kecelakaan lalu lintas, segera hubungi kepolisian',
+                    'Dapatkan perawatan medis di rumah sakit terdekat',
+                    'Buat Surat Keterangan Kecelakaan Lalu Lintas (SKKL) dari Kepolisian',
+                    'Kumpulkan dokumen medis dan administrasi',
+                    'Datang ke kantor Jasa Raharja terdekat atau ajukan online',
+                    'Isi formulir klaim dan serahkan dokumen lengkap',
+                    'Jasa Raharja memverifikasi dalam 30 hari kerja',
+                    'Santunan ditransfer ke rekening yang didaftarkan'
+                ],
+                dokumen: [
+                    'Surat Keterangan Kecelakaan Lalu Lintas (SKKL) dari Polisi',
+                    'KTP korban/ahli waris dan Kartu Keluarga',
+                    'Surat keterangan medis dari rumah sakit',
+                    'Kuitansi biaya pengobatan asli',
+                    'Visum et Repertum (untuk kasus berat/meninggal)',
+                    'Akta kematian (jika korban meninggal)',
+                    'Surat keterangan ahli waris dari kelurahan',
+                    'Fotokopi rekening bank',
+                    'Formulir klaim Jasa Raharja'
+                ],
+                manfaat: [
+                    'Santunan Meninggal Dunia: Rp 50 juta',
+                    'Santunan Cacat Tetap: Maksimal Rp 50 juta',
+                    'Biaya Perawatan Medis: Maksimal Rp 20 juta',
+                    'Biaya Penguburan: Rp 4 juta',
+                    'Santunan untuk penumpang angkutan umum lebih tinggi'
+                ],
+                tips: [
+                    'Simpan SKKL dari kepolisian sebagai dokumen utama',
+                    'Jika biaya melebihi Rp 20 juta, dapat beralih ke BPJS Kesehatan',
+                    'Klaim dapat diajukan maksimal 6 bulan sejak kejadian',
+                    'Pastikan semua kuitansi asli disimpan dengan baik'
+                ]
+            },
+            'taspen': {
+                name: 'TASPEN',
+                color: 'from-yellow-400 to-orange-600',
+                icon: '🎖️',
+                description: 'Jaminan kesehatan untuk PNS, pejabat negara, dan pensiunan',
+                coverage: 'PNS, Pejabat Negara, Pensiunan dan keluarganya',
+                alur: [
+                    'Pastikan status kepesertaan TASPEN aktif',
+                    'Kunjungi fasilitas kesehatan yang bekerja sama dengan TASPEN',
+                    'Tunjukkan Kartu TASPEN dan identitas diri',
+                    'Petugas membuat SEP TASPEN',
+                    'Dapatkan pelayanan kesehatan sesuai kebutuhan',
+                    'Untuk reimbursement: bayar dulu, lalu ajukan penggantian dengan dokumen lengkap',
+                    'Klaim cashless ditangani langsung rumah sakit'
+                ],
+                dokumen: [
+                    'Kartu TASPEN yang masih berlaku',
+                    'KTP dan Kartu Keluarga',
+                    'Surat Eligibilitas Peserta (SEP) TASPEN',
+                    'Surat rujukan dokter (untuk pelayanan lanjutan)',
+                    'Hasil pemeriksaan penunjang',
+                    'Resep obat dari dokter',
+                    'Kuitansi pembayaran asli (untuk reimbursement)',
+                    'Surat keterangan dari instansi (untuk kasus tertentu)'
+                ],
+                manfaat: [
+                    'Rawat Jalan di Faskes Tingkat I dan Lanjutan',
+                    'Rawat Inap sesuai kelas kepangkatan',
+                    'Tindakan Medis Spesialis',
+                    'Cuci Darah (Hemodialisa)',
+                    'Kemoterapi',
+                    'Persalinan dan KB',
+                    'Pelayanan Gigi'
+                ],
+                tips: [
+                    'Periksa masa berlaku kartu TASPEN secara berkala',
+                    'Untuk cashless, pilih RS yang sudah bekerja sama dengan TASPEN',
+                    'Simpan semua dokumen medis untuk keperluan reimbursement',
+                    'Laporkan perubahan data keluarga untuk update kepesertaan'
+                ]
+            },
+            'asabri': {
+                name: 'ASABRI',
+                color: 'from-purple-400 to-purple-600',
+                icon: '⭐',
+                description: 'Jaminan kesehatan untuk TNI, Polri, dan PNS Kemhan/Polri',
+                coverage: 'Prajurit TNI, Anggota Polri, PNS Kemhan/Polri dan keluarga',
+                alur: [
+                    'Pastikan status kepesertaan ASABRI aktif',
+                    'Pilih RS yang bekerja sama (cashless) atau non-kerjasama (reimbursement)',
+                    'Untuk cashless: Tunjukkan kartu ASABRI, tanpa biaya di muka',
+                    'Untuk reimbursement: Bayar mandiri, lalu ajukan penggantian',
+                    'Kumpulkan dokumen pendukung klaim',
+                    'Ajukan klaim ke kantor ASABRI dengan dokumen lengkap',
+                    'ASABRI memverifikasi dan mentransfer penggantian sesuai ketentuan'
+                ],
+                dokumen: [
+                    'Kartu ASABRI asli dan fotokopi',
+                    'KTP dan Kartu Keluarga',
+                    'Surat rujukan dari dokter (jika diperlukan)',
+                    'Kuitansi pembayaran asli (reimbursement)',
+                    'Resep obat dari dokter',
+                    'Hasil pemeriksaan medis dan laboratorium',
+                    'Surat keterangan dokter/diagnosa',
+                    'Formulir klaim ASABRI',
+                    'Fotokopi rekening bank'
+                ],
+                manfaat: [
+                    'Rawat Jalan Tingkat Pertama dan Lanjutan',
+                    'Rawat Inap sesuai kepangkatan',
+                    'Operasi dan Tindakan Medis',
+                    'Kemoterapi dan Hemodialisa',
+                    'Alat Kesehatan (kacamata, alat bantu dengar, kursi roda)',
+                    'Persalinan',
+                    'Pelayanan Gigi'
+                ],
+                tips: [
+                    'Pilih RS yang bekerjasama untuk kemudahan cashless',
+                    'Untuk reimbursement, ajukan maksimal 30 hari sejak pelayanan',
+                    'Simpan bukti kuitansi dan resep dengan baik',
+                    'Perbarui data kepesertaan jika ada perubahan status'
+                ]
+            }
+        };
+
+        function App() {
+            const [activeTab, setActiveTab] = useState('bpjs-kesehatan');
+            const [showQR, setShowQR] = useState(false);
+
+            const currentData = insuranceData[activeTab];
+
+            return (
+                <div className="min-h-screen p-4 md:p-8">
+                    {/* Header */}
+                    <div className="max-w-7xl mx-auto mb-8 fade-in">
+                        <div className="glass rounded-3xl p-8 text-white text-center floating">
+                            <div className="text-6xl mb-4">🧭</div>
+                            <h1 className="heading-font text-4xl md:text-6xl font-black mb-4">
+                                KOMPASURA
+                            </h1>
+                            <p className="text-xl md:text-2xl font-light opacity-90 mb-2">
+                                Kompas Anda di Dunia Asuransi
+                            </p>
+                            <p className="text-lg opacity-80 mb-6">
+                                RSUD Prof. H.M. Yamin SH - Pariaman
+                            </p>
+                            <button 
+                                onClick={() => setShowQR(!showQR)}
+                                className="bg-white text-purple-600 px-8 py-3 rounded-full font-bold hover:scale-105 transition-transform"
+                            >
+                                {showQR ? 'Sembunyikan' : 'Tampilkan'} QR Code
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* QR Code Display */}
+                    {showQR && (
+                        <div className="max-w-7xl mx-auto mb-8 fade-in">
+                            <div className="bg-white rounded-3xl p-8 text-center">
+                                <h3 className="text-2xl font-bold mb-4 gradient-text">Scan untuk Akses Aplikasi</h3>
+                                <p className="text-gray-600 mb-6">Scan QR code ini dengan smartphone Anda</p>
+                                <div className="flex justify-center">
+                                    <div className="p-4 bg-gray-100 rounded-2xl">
+                                        <div className="text-sm text-gray-500">
+                                            [QR Code akan ditampilkan di sini]
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Tab Navigation */}
+                    <div className="max-w-7xl mx-auto mb-8 fade-in stagger-2">
+                        <div className="glass rounded-2xl p-2 overflow-x-auto">
+                            <div className="flex gap-2 min-w-max">
+                                {Object.entries(insuranceData).map(([key, data]) => (
+                                    <button
+                                        key={key}
+                                        onClick={() => setActiveTab(key)}
+                                        className={`flex items-center gap-2 px-6 py-3 rounded-xl transition-all ${
+                                            activeTab === key ? 'tab-active' : 'text-white hover:bg-white/20'
+                                        }`}
+                                    >
+                                        <span className="text-2xl">{data.icon}</span>
+                                        <span className="font-semibold whitespace-nowrap">{data.name}</span>
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Content */}
+                    <div className="max-w-7xl mx-auto fade-in stagger-3">
+                        {/* Overview Card */}
+                        <div className="section-card mb-6">
+                            <div className="flex items-start gap-4 mb-4">
+                                <div className="text-6xl">{currentData.icon}</div>
+                                <div className="flex-1">
+                                    <h2 className={`text-4xl font-black mb-2 bg-gradient-to-r ${currentData.color} bg-clip-text text-transparent`}>
+                                        {currentData.name}
+                                    </h2>
+                                    <p className="text-lg text-gray-700 mb-3">{currentData.description}</p>
+                                    <div className="bg-gray-100 rounded-lg p-3">
+                                        <span className="font-semibold text-gray-800">Cakupan: </span>
+                                        <span className="text-gray-600">{currentData.coverage}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Alur Pelayanan */}
+                        <div className="section-card">
+                            <h3 className="text-2xl font-bold mb-4 flex items-center gap-3">
+                                <span className="text-3xl">🔄</span>
+                                Alur Pelayanan
+                            </h3>
+                            <div className="space-y-3">
+                                {currentData.alur.map((step, index) => (
+                                    <div key={index} className="flex gap-4 items-start">
+                                        <div className="step-number">{index + 1}</div>
+                                        <p className="flex-1 text-gray-700 leading-relaxed pt-2">{step}</p>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Dokumen yang Diperlukan */}
+                        <div className="section-card">
+                            <h3 className="text-2xl font-bold mb-4 flex items-center gap-3">
+                                <span className="text-3xl">📋</span>
+                                Dokumen yang Diperlukan
+                            </h3>
+                            <div className="grid md:grid-cols-2 gap-3">
+                                {currentData.dokumen.map((doc, index) => (
+                                    <div key={index} className="doc-item">
+                                        <svg className="w-5 h-5 text-purple-600 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd"/>
+                                        </svg>
+                                        <span className="text-gray-800 font-medium">{doc}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Manfaat */}
+                        <div className="section-card">
+                            <h3 className="text-2xl font-bold mb-4 flex items-center gap-3">
+                                <span className="text-3xl">✨</span>
+                                Manfaat yang Diperoleh
+                            </h3>
+                            <div className="flex flex-wrap gap-2">
+                                {currentData.manfaat.map((benefit, index) => (
+                                    <span key={index} className="benefit-badge">
+                                        {benefit}
+                                    </span>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Tips Penting */}
+                        <div className="section-card">
+                            <h3 className="text-2xl font-bold mb-4 flex items-center gap-3">
+                                <span className="text-3xl">💡</span>
+                                Tips Penting
+                            </h3>
+                            <div className="space-y-3">
+                                {currentData.tips.map((tip, index) => (
+                                    <div key={index} className="info-box">
+                                        <p className="text-gray-800 font-medium">{tip}</p>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Contact Info */}
+                        <div className="section-card bg-gradient-to-r from-purple-500 to-indigo-600 text-white">
+                            <h3 className="text-2xl font-bold mb-4">Butuh Bantuan?</h3>
+                            <p className="mb-4">Tim kami siap membantu Anda dengan pertanyaan seputar klaim asuransi kesehatan.</p>
+                            <div className="space-y-2">
+                                <p><strong>RSUD Prof. H.M. Yamin SH</strong></p>
+                                <p>📍 Jl. Prof. M. Yamin SH, Pariaman, Sumatera Barat</p>
+                                <p>📞 Instalasi Casemix - Bagian Verifikasi</p>
+                                <p>⏰ Senin - Jumat: 08.00 - 16.00 WIB</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Footer */}
+                    <div className="max-w-7xl mx-auto mt-12 text-center text-white fade-in stagger-5">
+                        <p className="text-sm opacity-75">
+                            © 2025 KOMPASURA - RSUD Prof. H.M. Yamin SH
+                        </p>
+                        <p className="text-xs opacity-60 mt-2">
+                            Program PKL Pengabdian Masyarakat | STr. Manajemen Informasi Kesehatan - Universitas Syedza Saintika
+                        </p>
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
